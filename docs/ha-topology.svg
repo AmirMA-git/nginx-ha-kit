@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 250" width="1120" height="250" role="img" aria-label="Edge HA Control Plane Architecture">
+  <rect width="1120" height="250" fill="#0B0F13"/>
+  <rect x="0.5" y="0.5" width="1119" height="249" fill="none" stroke="#222E38"/>
+  <rect x="0" y="0" width="1120" height="3" fill="#2FA37C"/>
+  <text x="28" y="34" fill="#6CD4AF" font-family="ui-monospace, Menlo, monospace" font-size="11.5" letter-spacing="1.6">EDGE-HA-CONTROLPLANE // ZERO-DOWNTIME CUTOVER, ENCRYPTED DR &amp; TELEMETRY</text>
+
+  <g transform="translate(28,60)">
+    <rect width="315" height="150" fill="#11181F" stroke="#2FA37C"/>
+    <text x="16" y="26" fill="#6CD4AF" font-family="ui-monospace, monospace" font-size="10">01 // TRAFFIC CUTOVER</text>
+    <text x="16" y="54" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13.5" font-weight="bold">ha-switch.sh</text>
+    <text x="16" y="82" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Pre-Cutover /healthz Gate</text>
+    <text x="16" y="103" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Atomic Symlink Swap</text>
+    <text x="16" y="124" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Auto Rollback on nginx -t</text>
+  </g>
+
+  <g transform="translate(388,60)">
+    <rect width="320" height="150" fill="#11181F" stroke="#364A5C"/>
+    <text x="16" y="26" fill="#89A4BC" font-family="ui-monospace, monospace" font-size="10">02 // DISASTER RECOVERY</text>
+    <text x="16" y="54" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13.5" font-weight="bold">dr-vault.sh</text>
+    <text x="16" y="82" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• AES-256-CBC PBKDF2 Vault</text>
+    <text x="16" y="103" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• SHA-256 Manifest Pinning</text>
+    <text x="16" y="124" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Automated Restore Check</text>
+  </g>
+
+  <g transform="translate(753,60)">
+    <rect width="339" height="150" fill="#11181F" stroke="#364A5C"/>
+    <text x="16" y="26" fill="#89A4BC" font-family="ui-monospace, monospace" font-size="10">03 // FLEET OBSERVABILITY</text>
+    <text x="16" y="54" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13.5" font-weight="bold">node_probe.py</text>
+    <text x="16" y="82" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• HTTP &amp; Raw TCP Probes</text>
+    <text x="16" y="103" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Millisecond Latency Gauge</text>
+    <text x="16" y="124" fill="#B2C4D4" font-family="ui-monospace, monospace" font-size="11">• Prometheus Textfile Output</text>
+  </g>
+</svg>

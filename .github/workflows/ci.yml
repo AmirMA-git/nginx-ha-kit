@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash Syntax Verification
+        run: |
+          bash -n scripts/ha-switch.sh
+          bash -n scripts/dr-vault.sh
+      - name: Verify DR Backup & Restore Encryption Round-Trip
+        env:
+          DR_PASSPHRASE: ci-ephemeral-test-passphrase
+        run: |
+          mkdir -p /tmp/dr-src /tmp/dr-out
+          echo "ok" > /tmp/dr-src/state.txt
+          bash scripts/dr-vault.sh backup --src /tmp/dr-src --out /tmp/dr-out
+          bash scripts/dr-vault.sh verify --archive /tmp/dr-out/dr-snapshot-*.tar.gz.enc
+      - name: Run Python Node Probe Tests
+        run: python3 -m unittest discover -s tests -v
