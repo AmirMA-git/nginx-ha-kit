@@ -22,6 +22,12 @@ Running 24/7 digital media, e-commerce, and enterprise web infrastructure requir
   <img src="docs/ha-topology.svg" alt="Nginx HA Kit Architecture" width="100%" />
 </p>
 
+## CLI Cutover & Probe Preview
+
+<p align="center">
+  <img src="docs/cli-preview.svg" alt="Nginx HA Kit CLI Output" width="100%" />
+</p>
+
 ---
 
 ## Toolkit Components
