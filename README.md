@@ -8,15 +8,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-B66D77?style=flat-square" alt="MIT License" /></a>
 </p>
 
-**Production-ready Linux High-Availability and DevOps toolkit providing atomic Nginx blue/green upstream cutovers, AES-256 encrypted disaster-recovery vaults with automated restore verification, and a zero-dependency Prometheus endpoint probe.**
+Small, self-contained Linux high-availability utilities for lean server fleets: atomic Nginx blue/green upstream cutovers, AES-256 encrypted backups with restore checks, and a Prometheus endpoint probe.
 
 ---
 
-## Overview & Motivation
+## Background
 
-Running 24/7 digital media, e-commerce, and enterprise web infrastructure requires predictable deployments, verified backups, and lightweight observability—without introducing fragile cluster orchestration overhead on lean Linux server fleets.
-
-`nginx-ha-kit` delivers three focused, battle-tested operational utilities designed to compose cleanly with `systemd`, `cron`, and Prometheus `node_exporter`.
+Not every 24/7 media or e-commerce deployment needs Kubernetes. On small Linux VPS and bare-metal fleets, predictable cutovers, verified encrypted backups, and lightweight health metrics solve most operational risk cleanly alongside `systemd`, `cron`, and Prometheus `node_exporter`.
 
 <p align="center">
   <img src="docs/ha-topology.svg" alt="Nginx HA Kit Architecture" width="100%" />
@@ -30,38 +28,30 @@ Running 24/7 digital media, e-commerce, and enterprise web infrastructure requir
 
 ---
 
-## Toolkit Components
+## Tools Included
 
-### 1. Atomic Blue/Green Cutover (`scripts/ha-switch.sh`)
-- Probes the candidate upstream health endpoint (`--probe-url`) before touching live routing.
-- Updates the active Nginx upstream symlink atomically (`ln -sfn` + `mv -Tf`) to eliminate race windows.
-- Validates syntax via `nginx -t` and automatically rolls back to the previous upstream target if validation fails.
+### Atomic Blue/Green Cutover (`scripts/ha-switch.sh`)
+Checks the candidate `--probe-url` before touching live traffic, swaps the active upstream symlink atomically (`ln -sfn` + `mv -Tf`), validates syntax with `nginx -t`, reloads gracefully, and restores the previous symlink if validation fails.
 
 ```bash
 ./scripts/ha-switch.sh \
   --target green \
-  --probe-url http://127.0.0.1:8082/healthz \
+  --upstream-dir ./configs \
   --dry-run
 ```
 
-### 2. Encrypted Disaster-Recovery Vault (`scripts/dr-vault.sh`)
-- Streams compressed application or database directories through `openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt`.
-- Emits a matching `.sha256` manifest alongside every archive.
-- Provides a non-destructive `verify` subcommand that checks both the SHA-256 digest and full AES-256 decryption + `tar` stream integrity.
+### Encrypted Disaster-Recovery Vault (`scripts/dr-vault.sh`)
+Archives a target directory through `openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt`, writes a `.sha256` manifest next to the archive, and verifies both checksum and decryption stream integrity without unpacking to disk.
 
 ```bash
 export DR_PASSPHRASE="replace-with-vault-secret"
 
-# Create encrypted snapshot
 ./scripts/dr-vault.sh backup --src /var/www/platform --out /var/backups/dr
-
-# Verify checksum and decryption integrity without unpacking to disk
 ./scripts/dr-vault.sh verify --archive /var/backups/dr/dr-snapshot-*.tar.gz.enc
 ```
 
-### 3. Multi-Endpoint Watchdog & Prometheus Exporter (`monitor/node_probe.py`)
-- Probes HTTP/HTTPS endpoints and raw TCP sockets (`host:port`) with millisecond round-trip latency measurements.
-- Writes Prometheus `node_exporter` textfile metrics (`edge_ha_target_up`, `edge_ha_target_latency_ms`) and returns exit code `2` if any target fails.
+### Endpoint Probe & Prometheus Exporter (`monitor/node_probe.py`)
+Probes HTTP/HTTPS URLs and raw TCP sockets (`host:port`), records round-trip latency in milliseconds, writes `node_exporter` textfile gauges (`edge_ha_target_up`, `edge_ha_target_latency_ms`), and exits with code `2` if any target is down.
 
 ```bash
 python3 monitor/node_probe.py \
@@ -72,7 +62,7 @@ python3 monitor/node_probe.py \
 
 ---
 
-## Testing & Repository Structure
+## Testing & Layout
 
 ```bash
 bash -n scripts/ha-switch.sh scripts/dr-vault.sh
@@ -81,16 +71,17 @@ python3 -m unittest discover -s tests -v
 
 ```text
 nginx-ha-kit/
-├── scripts/ha-switch.sh        # Atomic Nginx blue/green cutover with auto rollback
-├── scripts/dr-vault.sh         # AES-256 PBKDF2 backup & restore stream verifier
+├── scripts/ha-switch.sh        # Atomic Nginx blue/green cutover with rollback
+├── scripts/dr-vault.sh         # AES-256 PBKDF2 backup & restore verifier
 ├── monitor/node_probe.py       # HTTP/TCP probe & Prometheus textfile exporter
-├── tests/test_node_probe.py    # Loopback HTTP probe & Prometheus metric tests
-├── docs/ha-topology.svg        # Architecture diagram
-└── .github/workflows/ci.yml    # Automated Bash, encryption round-trip & Python CI
+├── configs/                    # Sample blue.conf & green.conf upstreams
+├── tests/test_node_probe.py    # Loopback HTTP probe & metric tests
+├── docs/                       # Topology SVG and CLI preview
+└── .github/workflows/ci.yml    # Bash, encryption round-trip & Python CI
 ```
 
 ---
 
 ## License
 
-Released under the [MIT License](LICENSE). Maintained by [Amir M. Alimadadi](https://am-alimadadi.com).
+MIT License. See [LICENSE](LICENSE). Maintained by [Amir M. Alimadadi](https://am-alimadadi.com).
